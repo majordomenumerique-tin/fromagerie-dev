@@ -68,6 +68,7 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
+var VERSION = 'Version de test du 12/12/2026 à 19:50';
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -143,8 +144,9 @@ function accueil() {
     (R ? '<h2>RÉGLAGES (RESPONSABLE)</h2>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'emplacements\')">📍 Emplacements</button>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'familles\')">🗂 Familles</button>' +
+      '<button class="btn clair petit" onclick="refs()">🧀 Références produits</button>' +
       '<button class="btn clair petit" onclick="comptes()">👤 Comptes du personnel</button>' : '') +
-    '<div id="msg"></div><p class="aide">Chaque opération est enregistrée à votre nom.</p>');
+    '<div id="msg"></div><p class="aide">Chaque opération est enregistrée à votre nom.</p><p class="aide">' + VERSION + '</p>');
   api('accueil', {}, function (r) {
     S.nom = r.nom; S.role = r.role; S.n = r.n; bandeau();
     Object.keys(r.n || {}).forEach(function (c) { var e = $('n_' + c); if (e) e.textContent = r.n[c]; });
@@ -288,6 +290,75 @@ function enrMonCode() {
     memJeton(null); S.nom = ''; S.role = ''; bandeau();
     afficherCode('VOTRE NOUVEAU CODE', S.idConnexion || 'votre identifiant habituel', r.code, 'ecranConnexion(\'Reconnectez-vous avec votre nouveau code.\')');
   }, function (m) { $('mb').disabled = false; $('mc').value = ''; msg(m, 'err'); });
+}
+
+/* ---- Références produits (Responsable) : liste, recherche, fiche, création, suppression d'une référence jamais utilisée ---- */
+function prixTexte(r) { return r.prix === '' || r.prix == null ? 'Prix à renseigner' : String(Number(r.prix).toFixed(2)).replace('.', ',') + ' ' + (r.unite || '€') + (r.statut ? ' · ' + r.statut : ''); }
+function origineTexte(r) { var o = [r.pays, r.region].filter(String).join(' · '); return (o || 'Origine à renseigner') + (r.statutOrigine ? ' · ' + r.statutOrigine : ''); }
+function refs(info) {
+  vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>RÉFÉRENCES PRODUITS</h2><div id="msg"></div><div class="charge" id="charge">Chargement…</div>');
+  if (info) msg(info, 'ok');
+  api('refsListe', {}, function (r) {
+    S.R = r.refs || []; S.RF = r.familles || []; S.RU = r.unites || []; S.RSP = r.statutPrix || ''; S.RSO = r.statutOrigine || '';
+    var h = '<button class="btn or petit" onclick="ficheRef(-1)">＋ Créer une référence</button>' +
+      '<input id="rq" type="search" placeholder="Rechercher un produit…" autocomplete="off" oninput="filtrerRefs()" style="margin:6px 0 10px">' +
+      '<p class="aide" id="rn"></p><div class="liste" id="rl"></div>';
+    var ch = $('charge'); if (ch) ch.outerHTML = h;
+    if (S.RQ) $('rq').value = S.RQ;
+    filtrerRefs();
+  }, function (m) { var ch = $('charge'); if (ch) ch.remove(); msg(m, 'err'); });
+}
+function sansAccent(t) { return String(t).toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function filtrerRefs() {
+  var q = sansAccent(($('rq') || {}).value || '').trim(); S.RQ = ($('rq') || {}).value || '';
+  var h = '', n = 0;
+  S.R.forEach(function (r, i) {
+    if (q && sansAccent(r.nom).indexOf(q) < 0) return;
+    n++;
+    h += '<div class="item" onclick="ficheRef(' + i + ')" style="cursor:pointer"><b>' + esc(r.nom) + '</b><small>' + esc(prixTexte(r)) + '</small><small>' + esc(origineTexte(r)) + (r.famille ? ' · ' + esc(r.famille) : '') + '</small></div>';
+  });
+  $('rl').innerHTML = h || '<div class="item">Aucun produit ne correspond.</div>';
+  $('rn').textContent = n + ' référence' + (n > 1 ? 's' : '') + (q ? ' trouvée' + (n > 1 ? 's' : '') + ' sur ' + S.R.length : '');
+}
+function optionsRef(liste, val, vide) {
+  var h = '<option value="">' + esc(vide) + '</option>', vu = false;
+  liste.forEach(function (x) { if (x === val) vu = true; h += '<option' + (x === val ? ' selected' : '') + '>' + esc(x) + '</option>'; });
+  if (val && !vu) h += '<option selected>' + esc(val) + '</option>';
+  return h;
+}
+function ficheRef(i) {
+  var cr = i < 0, r = cr ? { nom: '', prix: '', unite: '', statut: '', pays: 'France', region: '', statutOrigine: '', famille: '' } : S.R[i];
+  S.RI = i;
+  vue('<button class="retour" onclick="refs()">← Références</button><h2>' + (cr ? 'CRÉER UNE RÉFÉRENCE' : 'FICHE PRODUIT') + '</h2>' +
+    (cr ? '<label for="fn">Nom du produit</label><input id="fn" autocomplete="off" maxlength="80">'
+        : '<div class="id"><b>' + esc(r.nom) + '</b></div>') +
+    '<div class="deux"><div><label for="fp">Prix</label><input id="fp" inputmode="decimal" autocomplete="off" placeholder="ex. 24,90" value="' + esc(r.prix === '' || r.prix == null ? '' : String(r.prix).replace('.', ',')) + '"></div>' +
+    '<div><label for="fu">Unité du prix</label><select id="fu">' + optionsRef(S.RU, r.unite, '—') + '</select></div></div>' +
+    '<label style="font-weight:400"><input type="checkbox" id="fs" style="width:auto;margin-right:8px"' + (r.statut ? ' checked' : '') + '>Prix « ' + esc(S.RSP) + ' »</label>' +
+    '<div class="deux"><div><label for="fy">Pays</label><input id="fy" autocomplete="off" maxlength="60" value="' + esc(r.pays) + '"></div>' +
+    '<div><label for="fr">Région</label><input id="fr" autocomplete="off" maxlength="60" value="' + esc(r.region) + '"></div></div>' +
+    '<label style="font-weight:400"><input type="checkbox" id="fo" style="width:auto;margin-right:8px"' + (r.statutOrigine ? ' checked' : '') + '>Origine « ' + esc(S.RSO) + ' »</label>' +
+    '<label for="ff">Famille</label><select id="ff">' + optionsRef(S.RF, r.famille, '—') + '</select>' +
+    '<button class="btn or" id="fb" onclick="enrRef()">' + (cr ? 'Créer la référence' : 'Enregistrer') + '</button>' +
+    '<button class="btn clair petit" onclick="refs()">Annuler</button><div id="msg"></div>' +
+    (cr ? '' : '<button class="btn clair petit" style="border-color:var(--rouge);color:var(--rouge);margin-top:18px" onclick="supRef()">Supprimer cette référence</button>' +
+      '<p class="aide">Possible seulement si ce produit n’a jamais eu de lot, même retiré.</p><div id="conf"></div>'));
+}
+function enrRef() {
+  var cr = S.RI < 0, nom = cr ? $('fn').value.trim() : S.R[S.RI].nom, prix = $('fp').value.trim(), unite = $('fu').value;
+  if (!nom) { msg('Indiquez le nom du produit.', 'err'); return; }
+  if (prix && !unite) { msg('Indiquez l’unité du prix.', 'err'); return; }
+  $('fb').disabled = true; msg('Enregistrement…', 'info');
+  api('refEnregistrer', { creation: cr, nom: nom, prix: prix, unite: unite, statut: $('fs').checked ? S.RSP : '', pays: $('fy').value, region: $('fr').value,
+    statutOrigine: $('fo').checked ? S.RSO : '', famille: $('ff').value }, function (r) { refs('✓ ' + r.message); },
+    function (m) { $('fb').disabled = false; msg(m, 'err'); });
+}
+function supRef() {
+  var r = S.R[S.RI];
+  confirmer('Supprimer définitivement la référence « ' + r.nom + ' » ?', function () {
+    msg('Suppression…', 'info');
+    api('refSupprimer', { nom: r.nom, confirmation: r.nom }, function (x) { refs('✓ ' + x.message); });
+  });
 }
 
 (function lancer() {
