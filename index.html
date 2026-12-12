@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#151410">
+<title>L'Écrin – Fromagerie (TEST)</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--noir:#151410;--or:#C9A86A;--or2:#b8924e;--gris:#ECE8DF;--texte:#2f2f2f;--rouge:#C62828;--orange:#E65100;--jaune:#B8860B;--bleu:#546E7A}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column}
+body{background:#f6f3ec;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texte);overflow:hidden}
+.wrap{max-width:520px;width:100%;margin:0 auto;padding:12px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:40px}
+header{background:var(--noir);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--or)}
+header img{width:56px;height:56px;border-radius:50%;background:#fff;object-fit:cover;flex:none}
+header .ph{width:56px;height:56px;border-radius:50%;background:#2a2822;flex:none}
+header h1{font-size:19px;margin:0;letter-spacing:.6px;color:var(--or)}
+header p{margin:2px 0 0;font-size:12px;color:#d8d2c4}
+.id{background:#fff;border:1px solid #ddd5c4;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13px}
+h2{font-size:15px;margin:16px 0 8px;letter-spacing:.6px;color:var(--noir)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;margin:8px 0;font-size:18px;font-weight:700;cursor:pointer;color:#fff;background:var(--noir);text-align:center}
+.btn.or{background:var(--or);color:var(--noir)}
+.btn.clair{background:#fff;color:var(--noir);border:2px solid var(--noir)}
+.btn.petit{font-size:16px;padding:12px}
+.btn:disabled{opacity:.6}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;border:2px solid var(--gris);cursor:pointer}
+.kpi b{display:block;font-size:28px}.kpi span{font-size:13px}
+.k1 b{color:var(--rouge)}.k2 b{color:var(--orange)}.k3 b{color:var(--jaune)}.k4 b{color:var(--bleu)}
+input{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-radius:10px;background:#fff}
+label{display:block;font-weight:700;margin:12px 0 6px}
+.msg{margin:10px 0;padding:10px;border-radius:10px;font-weight:700}.msg:empty{display:none}
+.ok{background:#E8F5E9;color:#2E7D32}.err{background:#FDECEA;color:var(--rouge)}.info{background:#FFF8E1;color:#6d5a1f}
+.retour{background:none;border:0;color:var(--noir);font-size:15px;padding:8px 0;cursor:pointer;font-weight:700}
+.chip{border:1px solid var(--noir);border-radius:20px;padding:6px 12px;font-size:13px;background:#fff;cursor:pointer;color:var(--noir)}
+.aide{font-size:12px;color:#666}
+.cadre{width:100%;border:0;display:block;background:#fff;border-radius:12px;min-height:200px}
+.liste{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #ddd5c4}
+.item{padding:11px 12px;border-bottom:1px solid #eee}.item:last-child{border:0}.item small{display:block;color:#666;margin-top:2px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.off{opacity:.55}
+.codebox{background:#fff;border:2px solid var(--or);border-radius:12px;padding:14px;margin:10px 0;text-align:center}
+.codebox b{display:block;font-size:30px;letter-spacing:3px;margin:6px 0;font-family:ui-monospace,Menlo,monospace}
+.conf{background:#FFF8E1;border:2px solid var(--or);border-radius:12px;padding:12px;margin:10px 0}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-radius:10px;background:#fff}
+.charge{padding:30px 10px;text-align:center;color:#777}
+.test{font-size:11px;text-align:center;color:#8a7a55;margin-top:4px}
+#attente{display:none;position:fixed;left:0;right:0;top:0;z-index:50;background:var(--or);color:var(--noir);font-weight:700;text-align:center;padding:8px;font-size:14px}
+body.occupe #attente{display:block}
+body.occupe .wrap{pointer-events:none}
+body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
+</style>
+</head>
+<body>
+<div id="dev-bandeau" style="flex:none;background:#E65100;color:#fff;font-weight:700;text-align:center;padding:6px 8px;font-size:13px;letter-spacing:.4px">VERSION DE TEST – ne pas utiliser en boutique</div>
+<div id="attente">⏳ Veuillez patienter…</div>
+<div class="wrap">
+  <header><span class="ph" id="logo"></span><div><h1>L'ÉCRIN · FROMAGERIE</h1><p>Suivi des dates · Application du personnel</p></div></header>
+  <div id="id" class="id">Application du personnel – L'Écrin</div>
+  <div id="vue"><div class="charge">Chargement…</div></div>
+</div>
+<script>
+/* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
+var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
+var S = { jeton: '', nom: '', role: '', n: null };
+function $(i) { return document.getElementById(i); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
+function vue(h) { $('vue').innerHTML = h; var w = document.querySelector('.wrap'); if (w) w.scrollTop = 0; }
+function memJeton(j) { S.jeton = j || ''; try { if (j) sessionStorage.setItem('ecrinJeton', j); else sessionStorage.removeItem('ecrinJeton'); } catch (x) {} }
+
+/* POST text/plain : requête « simple », sans pré-vérification CORS. */
+var EN_COURS = 0;
+function occupe(d) { EN_COURS = Math.max(0, EN_COURS + d); document.body.classList.toggle('occupe', EN_COURS > 0); }
+function appel(corps, ok, ko) {
+  var muet = corps.action === 'logo' || (corps.action === 'api' && corps.fn === 'accueil');  // appels d'arrière-plan : pas de blocage de l'écran
+  if (!muet) occupe(1);
+  function fin(f, x) { if (!muet) occupe(-1); f(x); }
+  fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corps), redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (o) { if (o && o.ok) fin(ok, o.r); else fin(ko, String((o && o.e) || 'Réponse du serveur illisible.')); },
+          function () { fin(ko, 'Connexion au serveur impossible : vérifiez le réseau et réessayez.'); });
+}
+/* Appel authentifié : une session expirée renvoie à l'écran de connexion. */
+function api(fn, args, ok, ko) {
+  appel({ action: 'api', jeton: S.jeton, fn: fn, args: args || {} }, ok, function (m) {
+    if (m.indexOf('SESSION:') >= 0) { memJeton(null); ecranConnexion(m.replace(/^.*SESSION:\s*/, '')); return; }
+    if (ko) ko(m); else msg(m, 'err');
+  });
+}
+
+function chargerLogo() {
+  var l = null; try { l = localStorage.getItem('ecrinLogo'); } catch (x) {}
+  function poser(b64) { var s = $('logo'); var i = document.createElement('img'); i.id = 'logo'; i.alt = "L'Écrin"; i.src = 'data:image/jpeg;base64,' + b64; s.parentNode.replaceChild(i, s); }
+  if (l) return poser(l);
+  appel({ action: 'logo' }, function (r) { if (r && r.logo) { try { localStorage.setItem('ecrinLogo', r.logo); } catch (x) {} poser(r.logo); } }, function () {});
+}
+
+function bandeau() {
+  $('id').innerHTML = S.nom
+    ? 'Connecté : <b>' + esc(S.nom) + '</b> · ' + (S.role === 'responsable' ? 'Responsable' : 'Employé') +
+      '<div style="margin-top:6px"><button class="chip" onclick="monCode()">🔑 Changer mon code</button> <button class="chip" onclick="sortir()">⎋ Se déconnecter</button></div>'
+    : "Application du personnel – L'Écrin";
+}
+
+function ecranConnexion(info) {
+  S.nom = ''; S.role = ''; bandeau();
+  vue('<h2>CONNEXION</h2>' + (info ? '<div class="msg info">' + esc(info) + '</div>' : '') +
+    '<label for="li">Identifiant</label><input id="li" autocomplete="username" autocapitalize="none" spellcheck="false">' +
+    '<label for="lc">Code personnel</label><input id="lc" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">' +
+    '<button class="btn or" id="lb" onclick="seConnecter()">Se connecter</button>' +
+    '<p class="aide">Identifiant et code vous sont remis par le responsable. Code oublié : demandez-lui un nouveau code. Après 5 codes faux, le compte est bloqué un moment.</p><div id="msg"></div>');
+  var c = $('lc'); if (c) c.addEventListener('keydown', function (e) { if (e.key === 'Enter') seConnecter(); });
+}
+function seConnecter() {
+  var id = $('li').value.trim().toLowerCase(), code = $('lc').value.trim(), b = $('lb');
+  if (!id || !code) { msg('Indiquez votre identifiant et votre code.', 'err'); return; }
+  b.disabled = true; msg('Vérification…', 'info');
+  appel({ action: 'connexion', identifiant: id, code: code }, function (r) {
+    memJeton(r.jeton); S.nom = r.nom; S.role = r.role; S.idConnexion = id; accueil();
+  }, function (m) { b.disabled = false; $('lc').value = ''; msg(m, 'err'); });
+}
+function sortir() {
+  var j = S.jeton; memJeton(null);
+  if (j) appel({ action: 'deconnexion', jeton: j }, function () {}, function () {});
+  ecranConnexion('Vous êtes déconnecté.');
+}
+
+function accueil() {
+  bandeau();
+  var R = S.role === 'responsable', n = S.n || {};
+  function k(cle, cl, txt) { return '<div class="kpi ' + cl + '" onclick="ouvrirPage(\'' + cle + '\')"><b id="n_' + cle + '">' + (n[cle] == null ? '…' : n[cle]) + '</b><span>' + txt + '</span></div>'; }
+  vue('<button class="btn or" onclick="ouvrirPage(\'ajouter\')">+ Ajouter un produit ou une nouvelle date</button>' +
+    '<button class="btn" onclick="ouvrirPage(\'retirer\')">− Retirer un produit</button>' +
+    '<h2>À SURVEILLER</h2><div class="grille">' +
+    k('depassee', 'k1', '⛔ Dépassée') + k('aujourdhui', 'k2', '❗ Aujourd’hui') + k('bientot', 'k3', '⚠ Bientôt') + k('averifier', 'k4', '❓ À vérifier / compléter') + '</div>' +
+    '<p class="aide">Touchez une case pour voir la liste, puis une ligne pour la modifier.</p>' +
+    (R ? '<h2>RÉGLAGES (RESPONSABLE)</h2>' +
+      '<button class="btn clair petit" onclick="ouvrirPage(\'emplacements\')">📍 Emplacements</button>' +
+      '<button class="btn clair petit" onclick="ouvrirPage(\'familles\')">🗂 Familles</button>' +
+      '<button class="btn clair petit" onclick="comptes()">👤 Comptes du personnel</button>' : '') +
+    '<div id="msg"></div><p class="aide">Chaque opération est enregistrée à votre nom.</p>');
+  api('accueil', {}, function (r) {
+    S.nom = r.nom; S.role = r.role; S.n = r.n; bandeau();
+    Object.keys(r.n || {}).forEach(function (c) { var e = $('n_' + c); if (e) e.textContent = r.n[c]; });
+  });
+}
+
+/* ---- Pages métier : rendues par le serveur, affichées dans un cadre ISOLÉ ----
+ * Le cadre a une origine opaque (sandbox sans allow-same-origin) : il ne peut lire ni le jeton
+ * ni le stockage de l'application. Il ne communique que par messages, vérifiés ici (source + type + liste blanche). */
+var GS_AUTORISES = { enregistrerAjout: 1, lotsDuProduit: 1, retirerLotDetaille: 1, donneesLigne: 1, modifierLigne: 1, donneesListe: 1,
+  supprimerReference: 1, enregistrerEmplacements: 1, ajouterFamille: 1, retirerFamille: 1 };
+var SHIM = '<script>(function(){var P=window.parent,n=0,att={};' +
+  'function R(s,f,u){return new Proxy({},{get:function(_,k){' +
+  'if(k==="withSuccessHandler")return function(x){return R(x,f,u)};' +
+  'if(k==="withFailureHandler")return function(x){return R(s,x,u)};' +
+  'if(k==="withUserObject")return function(x){return R(s,f,x)};' +
+  'return function(){var a=JSON.parse(JSON.stringify([].slice.call(arguments))),id=++n;att[id]=[s,f,u];P.postMessage({ecrin:1,t:"gs",id:id,nom:String(k),args:a},"*")}}})}' +
+  'window.addEventListener("message",function(ev){if(ev.source!==P)return;var d=ev.data||{};if(!d.ecrin||d.t!=="rep"||!att[d.id])return;var h=att[d.id];delete att[d.id];' +
+  'if(d.ok){if(h[0])h[0](d.r,h[2])}else{var e=new Error(d.e);if(h[1])h[1](e,h[2]);else alert(d.e)}});' +
+  'window.google={script:{run:R(null,null,undefined),host:{close:function(){P.postMessage({ecrin:1,t:"nav",f:"accueil"},"*")}}}};' +
+  'document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[href]");if(!a)return;' +
+  'var h=a.getAttribute("href")||"";if(h.charAt(0)==="#"||/^javascript:/i.test(h))return;' +
+  'var m=h.match(/[?&]f=([a-z]+)/),c=h.match(/[?&]c=([a-z]+)/);ev.preventDefault();ev.stopPropagation();' +
+  'P.postMessage({ecrin:1,t:"nav",f:m?m[1]:"accueil",c:c?c[1]:""},"*")},true);' +
+  'function T(){var b=document.body;if(!b)return;P.postMessage({ecrin:1,t:"h",h:Math.ceil(b.getBoundingClientRect().bottom+(window.scrollY||0))+12},"*")}' +
+  'window.addEventListener("load",T);setInterval(T,500);})();<\/script>';
+
+function ouvrirPage(f, c) {
+  if (f === 'accueil') return accueil();
+  vue('<button class="retour" onclick="accueil()">← Accueil</button><div id="msg"></div><div class="charge" id="charge">Chargement…</div>');
+  api('page', { f: f, c: c || '' }, function (r) {
+    var html = String(r.html || '');
+    var doc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + SHIM; }) : SHIM + html;
+    var fr = document.createElement('iframe');
+    fr.className = 'cadre'; fr.id = 'cadre'; fr.title = r.titre || 'Page';
+    fr.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals');  // origine opaque : pas d'accès au jeton
+    fr.srcdoc = doc;
+    var ch = $('charge'); if (ch) ch.parentNode.replaceChild(fr, ch);
+  }, function (m) { var ch = $('charge'); if (ch) ch.remove(); msg(m, 'err'); });
+}
+function tailleCadre(h) { var f = $('cadre'); if (f && h > 0 && Math.abs(f.offsetHeight - h) > 4) f.style.height = (h + 8) + 'px'; }
+
+function nouvelleCle() {
+  var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+  return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+}
+/* Messages du cadre : uniquement depuis le cadre courant, types et fonctions connus. */
+window.addEventListener('message', function (ev) {
+  var f = $('cadre'); if (!f || ev.source !== f.contentWindow) return;
+  var d = ev.data || {}; if (!d.ecrin) return;
+  if (d.t === 'h') return tailleCadre(Number(d.h) || 0);
+  if (d.t === 'nav') return ouvrirPage(String(d.f || 'accueil').replace(/[^a-z]/g, ''), String(d.c || '').replace(/[^a-z]/g, ''));
+  if (d.t !== 'gs') return;
+  var cible = f.contentWindow, id = d.id, nom = String(d.nom || ''), args = Array.isArray(d.args) ? d.args : [];
+  function rep(o) { o.ecrin = 1; o.t = 'rep'; o.id = id; if ($('cadre') === f) cible.postMessage(o, '*'); }
+  if (!GS_AUTORISES.hasOwnProperty(nom)) return rep({ ok: false, e: 'Fonction non autorisée.' });
+  if (nom === 'enregistrerAjout' && args[0] && typeof args[0] === 'object' && !args[0].cleDemande) args[0].cleDemande = nouvelleCle();
+  api('gs', { nom: nom, args: args }, function (r) { rep({ ok: true, r: r }); }, function (m) { rep({ ok: false, e: m }); });
+});
+
+
+/* ---- Comptes du personnel (Responsable) et « Changer mon code » : écrans de l'application, modèle Loft ---- */
+function retourComptes() { return '<button class="retour" onclick="comptes()">← Comptes</button>'; }
+function afficherCode(titre, id, code, suite) {
+  vue('<h2>' + esc(titre) + '</h2><div class="codebox">Identifiant : <strong>' + esc(id) + '</strong><b>' + esc(code) + '</b>' +
+    '<span class="aide">Ce code ne sera plus jamais affiché. Notez-le ou transmettez-le maintenant.</span></div>' +
+    '<button class="btn or" onclick="' + suite + '">J’ai noté le code</button>');
+}
+/* Confirmation dans la page (pas de fenêtre du navigateur). */
+var CONF = null;
+function confirmer(texte, action) {
+  CONF = action; var z = $('conf'); if (!z) return;
+  z.innerHTML = '<div class="conf"><div>' + esc(texte) + '</div><div class="deux"><button class="btn clair petit" onclick="annulerConf()">Annuler</button><button class="btn petit" onclick="validerConf()">Confirmer</button></div></div>';
+  z.scrollIntoView({ block: 'center' });
+}
+function annulerConf() { CONF = null; var z = $('conf'); if (z) z.innerHTML = ''; }
+function validerConf() { var a = CONF; annulerConf(); if (a) a(); }
+
+function comptes(info) {
+  vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>COMPTES DU PERSONNEL</h2><div id="msg"></div><div class="charge" id="charge">Chargement…</div>');
+  if (info) msg(info, 'ok');
+  api('comptesListe', {}, function (r) {
+    S.C = r.comptes || []; S.moi = r.moi;
+    var h = '<button class="btn or petit" onclick="ajCompte()">＋ Créer un compte</button><div id="conf"></div><div class="liste">';
+    S.C.forEach(function (c, i) {
+      var moi = c.id === S.moi, R = c.role === 'responsable';
+      h += '<div class="item' + (c.actif ? '' : ' off') + '"><b>' + esc((c.prenom + ' ' + c.nom).trim() || c.id) + '</b>' + (moi ? ' (vous)' : '') +
+        '<small>' + esc(c.id) + ' · ' + (R ? 'Responsable' : 'Employé') + (c.actif ? '' : ' · désactivé') + '</small><div class="acts">';
+      if (!moi) {
+        if (c.actif) h += '<button class="chip" onclick="codeCompte(' + i + ')">🔑 Nouveau code</button>';
+        h += '<button class="chip" onclick="roleCompte(' + i + ')">' + (R ? '→ Employé' : '→ Responsable') + '</button>';
+        h += '<button class="chip" onclick="etatCompte(' + i + ')">' + (c.actif ? 'Désactiver' : 'Réactiver') + '</button>';
+      } else h += '<span class="aide">Votre propre compte : utilisez « Changer mon code ».</span>';
+      h += '</div></div>';
+    });
+    h += '</div><p class="aide">Un compte désactivé ne peut plus se connecter. Toute modification ferme les sessions ouvertes du compte concerné.</p>';
+    var ch = $('charge'); if (ch) ch.outerHTML = h;
+  }, function (m) { var ch = $('charge'); if (ch) ch.remove(); msg(m, 'err'); });
+}
+function ajCompte() {
+  vue(retourComptes() + '<h2>CRÉER UN COMPTE</h2><label for="cp">Prénom</label><input id="cp" autocomplete="off"><label for="cn">Nom (facultatif)</label><input id="cn" autocomplete="off">' +
+    '<label for="ci">Identifiant</label><input id="ci" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ex. marie"><p class="aide">Lettres minuscules, chiffres, point ou tiret.</p>' +
+    '<label for="cr">Rôle</label><select id="cr"><option value="employe">Employé</option><option value="responsable">Responsable</option></select>' +
+    '<button class="btn or" id="cb" onclick="enrCompte()">Créer le compte</button><div id="msg"></div>');
+}
+function enrCompte() {
+  var id = $('ci').value.trim().toLowerCase(), pr = $('cp').value.trim();
+  if (!pr || !id) { msg('Indiquez le prénom et l’identifiant.', 'err'); return; }
+  $('cb').disabled = true; msg('Création…', 'info');
+  api('compteCreer', { id: id, prenom: pr, nom: $('cn').value.trim(), role: $('cr').value }, function (r) {
+    afficherCode('COMPTE CRÉÉ', r.id, r.code, 'comptes()');
+  }, function (m) { $('cb').disabled = false; msg(m, 'err'); });
+}
+function codeCompte(i) { var c = S.C[i];
+  confirmer('Donner un nouveau code à ' + c.id + ' ? Son ancien code ne fonctionnera plus.', function () {
+    msg('Nouveau code…', 'info');
+    api('compteCode', { id: c.id }, function (r) { afficherCode('NOUVEAU CODE', r.id, r.code, 'comptes()'); });
+  }); }
+function roleCompte(i) { var c = S.C[i], nr = c.role === 'responsable' ? 'employe' : 'responsable';
+  confirmer('Passer ' + c.id + ' en ' + (nr === 'responsable' ? 'Responsable' : 'Employé') + ' ?', function () {
+    msg('Modification…', 'info');
+    api('compteRole', { id: c.id, role: nr }, function (r) { comptes('✓ ' + r.message); });
+  }); }
+function etatCompte(i) { var c = S.C[i];
+  confirmer((c.actif ? 'Désactiver' : 'Réactiver') + ' le compte ' + c.id + ' ?', function () {
+    msg('Modification…', 'info');
+    api('compteEtat', { id: c.id, actif: !c.actif }, function (r) { comptes('✓ ' + r.message); });
+  }); }
+
+function monCode() {
+  vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>CHANGER MON CODE</h2>' +
+    '<p class="aide">Indiquez votre code actuel : un nouveau code personnel vous sera attribué et affiché une seule fois. Vous devrez ensuite vous reconnecter.</p>' +
+    '<label for="mc">Code actuel</label><input id="mc" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">' +
+    '<button class="btn or" id="mb" onclick="enrMonCode()">Obtenir un nouveau code</button><div id="msg"></div>');
+}
+function enrMonCode() {
+  var c = $('mc').value.trim(); if (!c) { msg('Indiquez votre code actuel.', 'err'); return; }
+  $('mb').disabled = true; msg('Vérification…', 'info');
+  var id = S.id || '';
+  api('monCode', { code: c }, function (r) {
+    memJeton(null); S.nom = ''; S.role = ''; bandeau();
+    afficherCode('VOTRE NOUVEAU CODE', S.idConnexion || 'votre identifiant habituel', r.code, 'ecranConnexion(\'Reconnectez-vous avec votre nouveau code.\')');
+  }, function (m) { $('mb').disabled = false; $('mc').value = ''; msg(m, 'err'); });
+}
+
+(function lancer() {
+  chargerLogo();
+  var j = null; try { j = sessionStorage.getItem('ecrinJeton'); } catch (x) {}
+  if (j) { S.jeton = j; accueil(); } else ecranConnexion();
+})();
+</script>
+</body>
+</html>
