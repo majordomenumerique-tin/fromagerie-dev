@@ -68,7 +68,7 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de test du 13/12/2026 à 15:30';
+var VERSION = 'Version de test du 13/12/2026 à 21:15';
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -144,6 +144,7 @@ function accueil() {
     (R ? '<h2>RÉGLAGES (RESPONSABLE)</h2>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'emplacements\')">📍 Emplacements</button>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'familles\')">🗂 Familles</button>' +
+      '<button class="btn clair petit" onclick="gestion()">📊 Gestion</button>' +
       '<button class="btn clair petit" onclick="refs()">🧀 Références produits</button>' +
       '<button class="btn clair petit" onclick="comptes()">👤 Comptes du personnel</button>' : '') +
     '<div id="msg"></div><p class="aide">Les mouvements de stock effectués dans l’application sont consignés.</p><p class="aide">' + VERSION + '</p>');
@@ -359,6 +360,37 @@ function supRef() {
     msg('Suppression…', 'info');
     api('refSupprimer', { nom: r.nom, confirmation: r.nom }, function (x) { refs('✓ ' + x.message); });
   });
+}
+
+/* ---- Gestion (Responsable) : tableau de pilotage du stock, lecture seule ---- */
+function euros(x) { return Number(x).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €'; }
+function ligneG(lib, val, aide) { return '<div class="item"><b>' + esc(lib) + ' : ' + esc(val) + '</b>' + (aide ? '<small>' + esc(aide) + '</small>' : '') + '</div>'; }
+function gestion() {
+  vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>GESTION</h2><div id="msg"></div><div class="charge" id="charge">Calcul en cours…</div>');
+  api('gestion', {}, function (g) {
+    var v = g.valeur, a = g.alertes || {}, r = v.raisons || {}, ex = [];
+    if (r.prixAConfirmer) ex.push(r.prixAConfirmer + ' au prix « à confirmer »');
+    if (r.prixAbsent) ex.push(r.prixAbsent + ' sans prix');
+    if (r.uniteDifferente) ex.push(r.uniteDifferente + ' dont l’unité ne correspond pas à celle du prix');
+    if (r.horsCatalogue) ex.push(r.horsCatalogue + ' hors catalogue');
+    var h = '<h2>STOCK</h2><div class="liste">' +
+      ligneG('Références au catalogue', g.references) +
+      ligneG('Lots en stock', g.lots.disponibles, 'Quantité supérieure à zéro.' + (g.lots.quantiteACompleter ? ' ' + g.lots.quantiteACompleter + ' lot(s) dont la quantité reste à compléter ne sont pas comptés.' : '')) +
+      ligneG('Alertes', (a.depassee || 0) + ' dépassée(s) · ' + (a.aujourdhui || 0) + ' aujourd’hui · ' + (a.bientot || 0) + ' bientôt · ' + (a.averifier || 0) + ' à vérifier') +
+      '</div><h2>PRIX DU CATALOGUE</h2><div class="liste">' +
+      ligneG('Prix confirmés', g.prix.confirmes) +
+      ligneG('Prix « à confirmer »', g.prix.aConfirmer, g.prix.aConfirmer ? 'À confirmer dans Réglages › Références produits.' : '') +
+      ligneG('Références sans prix', g.prix.absents) +
+      '</div><h2>VALEUR DE VENTE ESTIMÉE</h2><div class="liste">' +
+      (v.lotsInclus
+        ? ligneG('Estimation partielle', euros(v.montant), 'Calculée sur ' + v.lotsInclus + ' lot(s) sur ' + g.lots.disponibles + ', pour ' + v.referencesValorisees + ' référence(s). Quantité × prix de vente du catalogue.')
+        : ligneG('Estimation', 'non calculable', 'Non calculable avec les prix actuellement confirmés.')) +
+      (v.lotsExclus ? ligneG('Lots non comptés', v.lotsExclus, ex.join(' ; ') + '.') : '') +
+      '</div><p class="aide">Cette estimation n’est ni un chiffre d’affaires, ni une marge, ni une valeur comptable. Elle ne tient compte ni des pertes ni des remises.</p>' +
+      '<p class="aide">Fournisseurs, achats et marges : prévus après la mise en service.</p>' +
+      '<p class="aide">Calculé le ' + esc(g.calculeLe) + '.</p><button class="btn clair petit" onclick="gestion()">Recalculer</button>';
+    var ch = $('charge'); if (ch) ch.outerHTML = h;
+  }, function (m) { var ch = $('charge'); if (ch) ch.remove(); msg(m, 'err'); });
 }
 
 (function lancer() {
