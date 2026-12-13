@@ -68,7 +68,20 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de test du 13/12/2026 à 23:15';
+var VERSION = 'Version de test du 13/12/2026 à 23:45';
+/* Mise à jour automatique : la page compare sa version à celle du serveur (à l'ouverture, à l'accueil, à la connexion) et se recharge seule si elle est ancienne. */
+var MAJ_EN_COURS = false;
+function verifierVersion() {
+  if (MAJ_EN_COURS) return; MAJ_EN_COURS = true;
+  fetch('index.html?maj=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    MAJ_EN_COURS = false;
+    var m = /var VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION) return;
+    var deja = ''; try { deja = sessionStorage.getItem('ecrinMaj') || ''; } catch (x) {}
+    if (deja === m[1]) return;  // un seul rechargement par version : jamais de boucle
+    try { sessionStorage.setItem('ecrinMaj', m[1]); } catch (x) { return; }
+    location.replace(location.pathname + '?maj=' + Date.now());
+  }).catch(function () { MAJ_EN_COURS = false; });
+}
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -109,7 +122,7 @@ function bandeau() {
     : "Application du personnel – L'Écrin";
 }
 
-function ecranConnexion(info) {
+function ecranConnexion(info) { verifierVersion();
   S.nom = ''; S.role = ''; bandeau();
   vue('<h2>CONNEXION</h2>' + (info ? '<div class="msg info">' + esc(info) + '</div>' : '') +
     '<label for="li">Identifiant</label><input id="li" autocomplete="username" autocapitalize="none" spellcheck="false">' +
@@ -132,7 +145,7 @@ function sortir() {
   ecranConnexion('Vous êtes déconnecté.');
 }
 
-function accueil() {
+function accueil() { verifierVersion();
   bandeau();
   var R = S.role === 'responsable', n = S.n || {};
   function k(cle, cl, txt) { return '<div class="kpi ' + cl + '" onclick="ouvrirPage(\'' + cle + '\')"><b id="n_' + cle + '">' + (n[cle] == null ? '…' : n[cle]) + '</b><span>' + txt + '</span></div>'; }
