@@ -68,7 +68,7 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de test du 13/12/2026 à 21:15';
+var VERSION = 'Version de test du 13/12/2026 à 23:15';
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -279,18 +279,23 @@ function etatCompte(i) { var c = S.C[i];
 
 function monCode() {
   vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>CHANGER MON CODE</h2>' +
-    '<p class="aide">Indiquez votre code actuel : un nouveau code personnel vous sera attribué et affiché une seule fois. Vous devrez ensuite vous reconnecter.</p>' +
+    '<p class="aide">Choisissez vous-même votre nouveau code : 8 chiffres. Vous devrez ensuite vous reconnecter avec ce code.</p>' +
     '<label for="mc">Code actuel</label><input id="mc" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">' +
-    '<button class="btn or" id="mb" onclick="enrMonCode()">Obtenir un nouveau code</button><div id="msg"></div>');
+    '<label for="mn">Nouveau code (8 chiffres)</label><input id="mn" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">' +
+    '<label for="mn2">Nouveau code, une seconde fois</label><input id="mn2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">' +
+    '<button class="btn or" id="mb" onclick="enrMonCode()">Enregistrer mon nouveau code</button><div id="msg"></div>');
 }
 function enrMonCode() {
-  var c = $('mc').value.trim(); if (!c) { msg('Indiquez votre code actuel.', 'err'); return; }
-  $('mb').disabled = true; msg('Vérification…', 'info');
-  var id = S.id || '';
-  api('monCode', { code: c }, function (r) {
+  var c = $('mc').value.trim(), n = $('mn').value.trim(), n2 = $('mn2').value.trim();
+  if (!c) { msg('Indiquez votre code actuel.', 'err'); return; }
+  if (!/^[0-9]{8}$/.test(n)) { msg('Le nouveau code doit comporter exactement 8 chiffres.', 'err'); return; }
+  if (n !== n2) { msg('Les deux saisies du nouveau code sont différentes.', 'err'); return; }
+  if (n === c) { msg('Le nouveau code doit être différent du code actuel.', 'err'); return; }
+  $('mb').disabled = true; msg('Enregistrement…', 'info');
+  api('monCode', { code: c, nouveau: n }, function () {
     memJeton(null); S.nom = ''; S.role = ''; bandeau();
-    afficherCode('VOTRE NOUVEAU CODE', S.idConnexion || 'votre identifiant habituel', r.code, 'ecranConnexion(\'Reconnectez-vous avec votre nouveau code.\')');
-  }, function (m) { $('mb').disabled = false; $('mc').value = ''; msg(m, 'err'); });
+    ecranConnexion('Votre code est changé. Reconnectez-vous avec votre nouveau code.');
+  }, function (m) { $('mb').disabled = false; $('mc').value = ''; $('mn').value = ''; $('mn2').value = ''; msg(m, 'err'); });
 }
 
 /* ---- Références produits (Responsable) : liste, recherche, fiche, création, suppression d'une référence jamais utilisée ---- */
