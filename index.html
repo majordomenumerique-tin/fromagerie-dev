@@ -68,7 +68,7 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de test du 13/12/2026 à 04:20';
+var VERSION = 'Version de test du 13/12/2026 à 05:00';
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -349,7 +349,7 @@ function enrRef() {
   if (!nom) { msg('Indiquez le nom du produit.', 'err'); return; }
   if (prix && !unite) { msg('Indiquez l’unité du prix.', 'err'); return; }
   $('fb').disabled = true; msg('Enregistrement…', 'info');
-  api('refEnregistrer', { creation: cr, nom: nom, prix: prix, unite: unite, statut: $('fs').checked ? S.RSP : '', pays: $('fy').value, region: $('fr').value,
+  api('refEnregistrer', { creation: cr, base: cr ? null : S.R[S.RI], nom: nom, prix: prix, unite: unite, statut: $('fs').checked ? S.RSP : '', pays: $('fy').value, region: $('fr').value,
     statutOrigine: $('fo').checked ? S.RSO : '', famille: $('ff').value }, function (r) { refs('✓ ' + r.message); },
     function (m) { $('fb').disabled = false; msg(m, 'err'); });
 }
