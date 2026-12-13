@@ -68,20 +68,23 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
 /* Adresse du serveur Apps Script de la COPIE de test (aucun secret dans cette page). */
 var EXEC = 'https://script.google.com/macros/s/AKfycbzQhufQZs6chouA_2zFCkxeWmUfcKcZCbll1IKyLT-g1iDDZ7wgg7uFXhwPUXYK6Cp-Pw/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de test du 13/12/2026 à 23:45';
-/* Mise à jour automatique : la page compare sa version à celle du serveur (à l'ouverture, à l'accueil, à la connexion) et se recharge seule si elle est ancienne. */
+var VERSION = 'Version de test du 14/12/2026 à 00:45';
+/* Mise à jour : la page compare sa version à celle du serveur (à l'ouverture, à l'accueil, à la connexion, au retour au premier plan).
+   Si une version plus récente existe, un bandeau le signale ; rien n'est rechargé sans que la personne le demande (aucune saisie perdue). */
 var MAJ_EN_COURS = false;
 function verifierVersion() {
-  if (MAJ_EN_COURS) return; MAJ_EN_COURS = true;
+  if (MAJ_EN_COURS || document.getElementById('maj-bandeau')) return; MAJ_EN_COURS = true;
   fetch('index.html?maj=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     MAJ_EN_COURS = false;
-    var m = /var VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION) return;
-    var deja = ''; try { deja = sessionStorage.getItem('ecrinMaj') || ''; } catch (x) {}
-    if (deja === m[1]) return;  // un seul rechargement par version : jamais de boucle
-    try { sessionStorage.setItem('ecrinMaj', m[1]); } catch (x) { return; }
-    location.replace(location.pathname + '?maj=' + Date.now());
+    var m = /var VERSION = '([^']+)'/.exec(t); if (!m || m[1] === VERSION || document.getElementById('maj-bandeau')) return;
+    var d = document.createElement('div'); d.id = 'maj-bandeau';
+    d.style.cssText = 'flex:none;background:#151410;color:#fff;text-align:center;padding:10px 8px;font-size:15px';
+    d.innerHTML = 'Une version plus récente de l’application est disponible. <button onclick="mettreAJour()" style="margin-left:6px;padding:6px 12px;border-radius:8px;border:0;background:#C9A86A;color:#151410;font-weight:700;font-size:15px">Mettre à jour</button>';
+    var ref = document.getElementById('dev-bandeau'); if (ref && ref.parentNode) ref.parentNode.insertBefore(d, ref.nextSibling); else document.body.insertBefore(d, document.body.firstChild);
   }).catch(function () { MAJ_EN_COURS = false; });
 }
+function mettreAJour() { location.replace(location.pathname + '?maj=' + Date.now()); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) verifierVersion(); });
 function $(i) { return document.getElementById(i); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, c) { var m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } }
@@ -104,6 +107,7 @@ function appel(corps, ok, ko) {
 function api(fn, args, ok, ko) {
   appel({ action: 'api', jeton: S.jeton, fn: fn, args: args || {} }, ok, function (m) {
     if (m.indexOf('SESSION:') >= 0) { memJeton(null); ecranConnexion(m.replace(/^.*SESSION:\s*/, '')); return; }
+    if (m.indexOf('CODE_PROVISOIRE:') >= 0 && fn !== 'monCode') { monCode(true); return; }
     if (ko) ko(m); else msg(m, 'err');
   });
 }
@@ -136,7 +140,7 @@ function seConnecter() {
   if (!id || !code) { msg('Indiquez votre identifiant et votre code.', 'err'); return; }
   b.disabled = true; msg('Vérification…', 'info');
   appel({ action: 'connexion', identifiant: id, code: code }, function (r) {
-    memJeton(r.jeton); S.nom = r.nom; S.role = r.role; S.idConnexion = id; accueil();
+    memJeton(r.jeton); S.nom = r.nom; S.role = r.role; S.idConnexion = id; if (r.provisoire) monCode(true); else accueil();
   }, function (m) { b.disabled = false; $('lc').value = ''; msg(m, 'err'); });
 }
 function sortir() {
@@ -290,10 +294,11 @@ function etatCompte(i) { var c = S.C[i];
     api('compteEtat', { id: c.id, actif: !c.actif }, function (r) { comptes('✓ ' + r.message); });
   }); }
 
-function monCode() {
-  vue('<button class="retour" onclick="accueil()">← Accueil</button><h2>CHANGER MON CODE</h2>' +
-    '<p class="aide">Choisissez vous-même votre nouveau code : 8 chiffres. Vous devrez ensuite vous reconnecter avec ce code.</p>' +
-    '<label for="mc">Code actuel</label><input id="mc" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">' +
+function monCode(premier) {
+  premier = premier === true;
+  vue((premier ? '' : '<button class="retour" onclick="accueil()">← Accueil</button>') + '<h2>' + (premier ? 'CHOISIR MON CODE' : 'CHANGER MON CODE') + '</h2>' +
+    '<p class="aide">' + (premier ? 'Le code qui vous a été remis est provisoire. Avant de continuer, choisissez votre code personnel : 8 chiffres, connus de vous seul.' : 'Choisissez vous-même votre nouveau code : 8 chiffres.') + ' Vous devrez ensuite vous reconnecter avec ce code.</p>' +
+    '<label for="mc">' + (premier ? 'Code provisoire' : 'Code actuel') + '</label><input id="mc" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">' +
     '<label for="mn">Nouveau code (8 chiffres)</label><input id="mn" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">' +
     '<label for="mn2">Nouveau code, une seconde fois</label><input id="mn2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">' +
     '<button class="btn or" id="mb" onclick="enrMonCode()">Enregistrer mon nouveau code</button><div id="msg"></div>');
