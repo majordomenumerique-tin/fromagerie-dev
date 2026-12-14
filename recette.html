@@ -69,7 +69,7 @@ body.occupe .btn,body.occupe .chip,body.occupe .kpi{opacity:.6}
    Ne jamais y mettre l'adresse du serveur de TEST ni celle de la production. Déploiement de recette du 14/12/2026 (GO de Tin à 10:25), temporaire. */
 var EXEC = 'https://script.google.com/macros/s/AKfycbwu9hbNcSQSW3AmnLTQExYr454C7PPLP4djJV5yq3ULcDE7We2m3yrAoDCEVsnjaVbd/exec';
 var S = { jeton: '', nom: '', role: '', n: null };
-var VERSION = 'Version de recette du 14/12/2026 à 10:15';
+var VERSION = 'Version de recette du 14/12/2026 à 12:40';
 /* Mise à jour : la page compare sa version à celle du serveur (à l'ouverture, à l'accueil, à la connexion, au retour au premier plan).
    Si une version plus récente existe, un bandeau le signale ; rien n'est rechargé sans que la personne le demande (aucune saisie perdue). */
 var MAJ_EN_COURS = false;
@@ -159,6 +159,7 @@ function accueil() { verifierVersion();
     '<h2>À SURVEILLER</h2><div class="grille">' +
     k('depassee', 'k1', '⛔ Dépassée') + k('aujourdhui', 'k2', '❗ Aujourd’hui') + k('bientot', 'k3', '⚠ Bientôt') + k('averifier', 'k4', '❓ À vérifier / compléter') + '</div>' +
     '<p class="aide">Touchez une case pour voir la liste, puis une ligne pour la modifier.</p>' +
+    '<button class="btn clair" onclick="ouvrirPage(\'tout\')">📦 Tout le stock (rechercher, modifier)</button>' +
     (R ? '<h2>RÉGLAGES (RESPONSABLE)</h2>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'emplacements\')">📍 Emplacements</button>' +
       '<button class="btn clair petit" onclick="ouvrirPage(\'familles\')">🗂 Familles</button>' +
